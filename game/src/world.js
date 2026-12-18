@@ -35,6 +35,8 @@ export function createRun(random) {
     chain: 0,              // consecutive different-suit plays this turn
     suitsAwakened: new Set(),
     novaFired: false,
+    lastPlayed: null,      // card object most recently played (render: played-card zone)
+    novaTtl: 0,            // seconds of nova-burst animation left (render only)
     keeper: null,          // {def, hp, maxHp, shield, poison, weaken, intentIndex, hand}
     draftChoices: [],
     relics: [],            // relic ids owned (drafted between gates)
@@ -80,6 +82,8 @@ export function createRun(random) {
     state.chain = 0;
     state.suitsAwakened = new Set();
     state.novaFired = false;
+    state.lastPlayed = null;
+    state.novaTtl = 0;
     state.floaters = []; // no damage numbers bleeding into the next gate
     const def = KEEPERS[gate];
     state.keeper = {
@@ -123,13 +127,13 @@ export function createRun(random) {
       const absorbed = Math.min(k.shield, remaining);
       k.shield -= absorbed;
       remaining -= absorbed;
-      if (absorbed > 0) floater(`🛡 −${absorbed}`, '#9fd8ff', 805, 148);
+      if (absorbed > 0) floater(`🛡 −${absorbed}`, '#9fd8ff', 640, 66);
     }
     if (remaining > 0) {
       k.hp -= remaining;
       state.stats.damageDealt += remaining;
       state.score += remaining * 10;
-      floater(`−${remaining}`, '#ffd166', 805, 184);
+      floater(`−${remaining}`, '#ffd166', 640, 66);
       state.shake = Math.min(10, 3 + remaining * 0.4);
     }
     if (source) log(source);
@@ -196,6 +200,7 @@ export function createRun(random) {
       return false;
     }
     state.hand.splice(handIndex, 1);
+    state.lastPlayed = card; // shown in the table's played-card zone
     // The played card reaches the discard only after it resolves, so a draw
     // effect can never reshuffle and redraw the very card being played.
     state.energy -= card.cost;
@@ -237,6 +242,7 @@ export function createRun(random) {
 
     if (state.screen === SCREEN_BATTLE && state.suitsAwakened.size === 4 && !state.novaFired) {
       state.novaFired = true;
+      state.novaTtl = 1.8; // burst animation on the table (render only)
       state.stats.novas += 1;
       state.score += 300;
       announce('✦ SUITFALL! ✦');
@@ -293,7 +299,7 @@ export function createRun(random) {
     } else if (intent.kind === 'shield') {
       k.shield += intent.amount;
       log(`${k.def.name} raises ${intent.label}: +${intent.amount} Shield.`);
-      floater(`+${intent.amount} Shield`, '#9fd8ff', 805, 148);
+      floater(`+${intent.amount} Shield`, '#9fd8ff', 640, 66);
       // weaken survives a non-attack intent and softens the next hit instead
     } else if (intent.kind === 'drain') {
       const drained = hurtPlayer(Math.max(0, intent.amount - k.weaken), intent.label);
@@ -316,6 +322,7 @@ export function createRun(random) {
     state.block = 0;
     state.chain = 0;
     state.lastSuit = null;
+    state.lastPlayed = null;
     drawCards(HAND_SIZE);
     const next = currentIntent();
     state.message = `Turn ${state.turn}. Keeper intends: ${next.label}${next.amount ? ` ${next.amount}` : ''}.`;
@@ -325,6 +332,7 @@ export function createRun(random) {
   // Animation clock only (banner/floaters/shake); rules never depend on it.
   function tick(dt) {
     if (state.bannerTtl > 0) state.bannerTtl -= dt;
+    if (state.novaTtl > 0) state.novaTtl -= dt;
     state.floaters = state.floaters.filter((f) => (f.ttl -= dt) > 0);
     for (const f of state.floaters) f.y -= dt * 34;
     if (state.shake > 0) state.shake = Math.max(0, state.shake - dt * 26);

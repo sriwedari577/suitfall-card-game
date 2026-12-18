@@ -33,19 +33,20 @@ function battleScene(seed) {
   s.screen = 'battle'; // staging may have broken gate 1; the tableau is gate 2
   // Stage the readable mid-battle tableau: gate 2, rows lit, chain hot.
   s.gate = 1;
-  s.turn = 4;
+  s.turn = 3; // intentIndex 2 (Drowning Verse) is the turn-3 intent
   s.playerHp = 27;
-  s.block = 9;
-  s.energy = 2;
-  s.score = 1500; // 70 dmg x10 + gate 500 + nova 300, per world.js scoring
-  s.rows = { ember: 3, tide: 2, thorn: 2, star: 1 };
+  s.block = 9; // Mist Veil played this turn, exactly covering the 9 incoming
+  s.energy = 0; // Mist Veil + Thorn Bite + Star Bolt spent all 3 energy
+  s.score = 1960; // 86 dmg x10 + gate 500 + 2 novas x300, per world.js scoring
+  s.rows = { ember: 3, tide: 2, thorn: 2, star: 1 }; // 8 plays this gate
   s.suitsAwakened = new Set(['ember', 'tide', 'thorn', 'star']);
   s.novaFired = true;
-  s.chain = 3;
+  s.chain = 2; // tide -> thorn -> star this turn (chain 3 needs a 0-cost card)
   s.lastSuit = 'star';
-  s.stats = { cardsPlayed: 14, damageDealt: 70, bestChain: 3, novas: 1, gatesBroken: 1 }; // 44 + (60-34)
+  // 11 played at gate 1 + 8 here; damage 44 + (60-18); nova here is the 2nd
+  s.stats = { cardsPlayed: 19, damageDealt: 86, bestChain: 2, novas: 2, gatesBroken: 1 };
   s.keeper.def = KEEPERS[1];
-  s.keeper.hp = 34;
+  s.keeper.hp = 18; // nova 18 + Star Bolt 9 + 15 earlier gate-2 damage
   s.keeper.maxHp = 60;
   s.keeper.shield = 8;
   s.keeper.poison = 2;
@@ -53,19 +54,27 @@ function battleScene(seed) {
   s.keeper.hand = 4; // started at 5, played 1 card from its hand last turn
   s.keeper.weaken = 4;
   s.relics = ['emberHeart', 'starLens']; // drafted at gate 1 + carried in
-  s.hand = ['flameLash', 'tideCut', 'thornBite', 'starBolt', 'mistVeil', 'emberJab'].map(card);
-  s.drawPile = Array.from({ length: 5 }, () => card('emberJab')); // 5 draw + 6 hand + 5 discard = 16-card deck (mended at draft)
-  s.discardPile = Array.from({ length: 5 }, () => card('tideCut'));
+  // Hand + draw + discard are exactly the 16-card starter deck (the draft
+  // took the Star Lens relic, not a card): 4 cards of each suit in total.
+  s.hand = ['flameLash', 'tideCut', 'thornBite', 'starBolt', 'emberJab', 'cinderGuard'].map(card);
+  s.drawPile = ['emberJab', 'riptide', 'briarWall', 'fateDraw', 'tideCut'].map(card);
+  s.discardPile = ['mistVeil', 'thornBite', 'starBolt', 'venomSeed', 'eclipse'].map(card);
   s.log = [
-    'EMBER row wakes! (1/4 suits)',
-    'Venom Seed — Poison 3 (ticks each turn).',
-    'All four suits awake — Suitfall nova deals 12!',
-    'Star Bolt hits for 10 (chain ×3 +4).',
+    'Poison 3 seeps in (total 3).',
+    'Mist Veil — Block 9',
+    'Thorn Bite hits for 8 (row +1).',
+    'Star Bolt hits for 9 (chain ×2 +3).', // 6 + chain 2 + Ember Heart 1
+    'All four suits awake — Suitfall nova deals 18!', // 12 + Star Lens +6
   ];
-  s.message = 'Chain ×3 is hot (+4 with Ember Heart). Guard — 9 incoming, weakened!';
+  s.message = 'Chain ×2 is hot (+3 with Ember Heart). Guard — 9 incoming, weakened!';
   s.banner = '';
   s.bannerTtl = 0;
-  s.floaters = [{ text: '−10', color: '#ffd166', x: 792, y: 176, ttl: 1.2 }];
+  s.lastPlayed = card('starBolt'); // the card in the played zone = the log's last hit
+  s.novaTtl = 1.5; // nova burst still flaring on the table
+  s.floaters = [
+    { text: '−18', color: '#c792ff', x: 562, y: 74, ttl: 1.2 },
+    { text: '−9', color: '#ffd166', x: 720, y: 92, ttl: 1.2 },
+  ];
   return run;
 }
 
@@ -81,6 +90,7 @@ function draftScene(seed) {
   s.draftChoices = ['phoenixRite', 'deepCurrent', 'thornCrown'].map(card);
   s.draftRelic = 'starLens'; // taking it leads to the battle shot's two relics
   s.relics = ['emberHeart'];
+  s.stats = { cardsPlayed: 11, damageDealt: 44, bestChain: 2, novas: 1, gatesBroken: 1 };
   s.banner = '';
   s.bannerTtl = 0;
   return run;
@@ -94,9 +104,11 @@ function endScene(seed, win) {
   s.gate = win ? 2 : 1;
   s.score = win ? 5415 : 1770; // win: 184x10 + gates 2250 + novas 900 + 17 HP x25; loss: 97x10 + 500 + 300
   s.playerHp = win ? 17 : 0;
+  // Best chain x2: both runs drafted relics, so the deck stayed the
+  // 16-card starter with no 0-cost card to reach chain 3.
   s.stats = win
-    ? { cardsPlayed: 41, damageDealt: 184, bestChain: 5, novas: 3, gatesBroken: 3 }
-    : { cardsPlayed: 23, damageDealt: 97, bestChain: 4, novas: 1, gatesBroken: 1 };
+    ? { cardsPlayed: 41, damageDealt: 184, bestChain: 2, novas: 3, gatesBroken: 3 }
+    : { cardsPlayed: 23, damageDealt: 97, bestChain: 2, novas: 1, gatesBroken: 1 };
   s.relics = win ? ['emberHeart', 'starLens'] : ['thornAegis'];
   s.banner = '';
   s.bannerTtl = 0;

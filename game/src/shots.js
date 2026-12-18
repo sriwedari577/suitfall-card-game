@@ -72,8 +72,8 @@ function battleScene(seed) {
   s.lastPlayed = card('starBolt'); // the card in the played zone = the log's last hit
   s.novaTtl = 1.5; // nova burst still flaring on the table
   s.floaters = [
-    { text: '−18', color: '#c792ff', x: 562, y: 74, ttl: 1.2 },
-    { text: '−9', color: '#ffd166', x: 720, y: 92, ttl: 1.2 },
+    { text: '−18', color: '#c792ff', x: 532, y: 56, ttl: 1.2 },
+    { text: '−9', color: '#ffd166', x: 782, y: 58, ttl: 1.2 },
   ];
   return run;
 }

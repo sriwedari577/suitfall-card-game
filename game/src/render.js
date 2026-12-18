@@ -981,7 +981,7 @@ export function drawKeeper(ctx, cx, cy, scale, def, gate, { defeated = false } =
       }
     }
   } else { // half-shadowed eclipse mask with star freckles
-    ctx.fillStyle = 'rgba(42,23,71,0.82)';
+    ctx.fillStyle = 'rgba(42,23,71,0.40)';
     ctx.beginPath(); ctx.ellipse(19, -43, 19, 46, 0, 0, Math.PI * 2); ctx.fill();
     star4(ctx, -22, -30, 6, '#c792ff'); star4(ctx, -14, -72, 5, GOLD); star4(ctx, 24, -66, 5.5, '#e6dcff');
   }
@@ -1106,7 +1106,7 @@ function drawPoster(ctx, state, best) {
   backdrop(ctx, '#1a1440');
   // nova rays behind the centre Keeper
   ctx.save();
-  ctx.translate(640, 338);
+  ctx.translate(640, 332);
   ctx.fillStyle = 'rgba(199,146,255,0.10)';
   for (let i = 0; i < 12; i += 1) {
     ctx.save();
@@ -1123,50 +1123,46 @@ function drawPoster(ctx, state, best) {
   chip(ctx, 1244 - chipWidth(ctx, bestLabel), 28, bestLabel, GOLD);
   // title-as-spec
   text(ctx, 'SUITFALL', 640, 84, { size: 88, font: SERIF, weight: 900, color: '#fff3cf' });
-  text(ctx, 'PLAY A SUIT  →  WAKE ITS ROW  →  BREAK THE KEEPER', 640, 140, { size: 26, color: GOLD, weight: 900 });
-  // cause -> effect caption
-  panel(ctx, 170, 158, 940, 38, 'rgba(8,10,28,0.92)', GOLD);
-  text(ctx, 'Play a suit → wake its row → chain suits → all 4 awake = SUITFALL nova!', 640, 178, { size: 18.5, weight: 800 });
+  text(ctx, 'PLAY A SUIT  →  WAKE ITS ROW  →  BREAK THE KEEPER', 640, 138, { size: 27, color: GOLD, weight: 900 });
+  text(ctx, 'Chain suits — all 4 rows awake = SUITFALL nova!', 640, 168, { size: 19, weight: 800, color: INK });
   // left: the four rows + relics
-  panel(ctx, 36, 214, 318, 234);
-  text(ctx, 'WAKE THE FOUR ROWS', 195, 240, { size: 19, color: GOLD, weight: 900 });
+  panel(ctx, 36, 202, 318, 258);
+  text(ctx, 'WAKE THE FOUR ROWS', 195, 230, { size: 20, color: GOLD, weight: 900 });
   SUITS.forEach((suit, i) => {
-    const y = 272 + i * 33;
-    text(ctx, suit.glyph, 68, y, { size: 28, color: suit.color, font: SERIF });
-    text(ctx, suit.name, 94, y, { size: 18, weight: 900, align: 'left' });
-    text(ctx, suit.motto, 180, y, { size: 14.5, color: MUTED, weight: 600, align: 'left' });
+    const y = 266 + i * 37;
+    text(ctx, suit.glyph, 70, y, { size: 32, color: suit.color, font: SERIF });
+    text(ctx, suit.name, 98, y, { size: 20, weight: 900, align: 'left' });
+    text(ctx, suit.motto, 186, y, { size: 14.5, color: MUTED, weight: 600, align: 'left' });
   });
   ctx.strokeStyle = 'rgba(232,182,76,0.4)'; ctx.lineWidth = 1.5;
-  ctx.beginPath(); ctx.moveTo(56, 386); ctx.lineTo(334, 386); ctx.stroke();
-  text(ctx, '✦ RELICS BETWEEN GATES', 195, 402, { size: 15.5, color: GOLD, weight: 900 });
+  ctx.beginPath(); ctx.moveTo(56, 398); ctx.lineTo(334, 398); ctx.stroke();
+  text(ctx, '✦ DRAFT BETWEEN GATES', 195, 416, { size: 16, color: GOLD, weight: 900 });
   ['emberHeart', 'starLens', 'gildedRow'].forEach((id, i) => {
-    relicMedallion(ctx, 72 + i * 38, 426, RELICS[id], { r: 13, nameSize: 0 });
+    relicMedallion(ctx, 72 + i * 40, 440, RELICS[id], { r: 13, nameSize: 0 });
   });
-  text(ctx, 'draft a card, a relic,', 172, 419, { size: 13, color: MUTED, weight: 600, align: 'left' });
-  text(ctx, 'or mend +10 HP', 172, 436, { size: 13, color: MUTED, weight: 600, align: 'left' });
+  text(ctx, 'card · relic · mend +10', 168, 440, { size: 13.5, color: INK, weight: 800, align: 'left' });
   // centre: the final Keeper looms, big
-  drawKeeper(ctx, 640, 347, 0.97, KEEPERS[2], 2);
+  drawKeeper(ctx, 640, 332, 1.12, KEEPERS[2], 2);
   // right: three gates, telegraphed intent, and the Keeper's hand
-  panel(ctx, 926, 214, 318, 234);
-  text(ctx, 'BREAK THREE KEEPERS', 1085, 240, { size: 19, color: GOLD, weight: 900 });
+  panel(ctx, 926, 202, 318, 258);
+  text(ctx, 'BREAK THREE KEEPERS', 1085, 230, { size: 20, color: GOLD, weight: 900 });
   KEEPERS.forEach((keeper, i) => {
-    const y = 270 + i * 31;
-    text(ctx, `${i + 1}`, 956, y, { size: 18, color: keeper.hue, weight: 900 });
-    text(ctx, keeper.name, 978, y, { size: 16, weight: 800, align: 'left' });
-    text(ctx, `${keeper.hp} HP`, 1224, y, { size: 15, color: MUTED, weight: 700, align: 'right' });
+    const y = 264 + i * 36;
+    text(ctx, `${i + 1}`, 958, y, { size: 20, color: keeper.hue, weight: 900 });
+    text(ctx, keeper.name, 982, y, { size: 17.5, weight: 800, align: 'left' });
+    text(ctx, `${keeper.hp} HP`, 1226, y, { size: 16, color: MUTED, weight: 700, align: 'right' });
   });
-  text(ctx, '⚠ Intent is always telegraphed —', 1085, 362, { size: 15, color: '#ffb3ab', weight: 700 });
-  text(ctx, 'guard before the big hit lands.', 1085, 381, { size: 15, color: '#ffb3ab', weight: 700 });
-  drawOpponentFan(ctx, 1002, 396, 5, 32, 42);
-  text(ctx, 'Keeper holds a hand', 1224, 410, { size: 13.5, color: MUTED, weight: 700, align: 'right' });
-  text(ctx, 'shrinks as it plays', 1224, 428, { size: 13.5, color: MUTED, weight: 700, align: 'right' });
+  text(ctx, '⚠ Intent is telegraphed — guard first!', 1085, 372, { size: 14, color: '#ffb3ab', weight: 800 });
+  drawOpponentFan(ctx, 1002, 392, 5, 34, 45);
+  text(ctx, 'Its hand', 1226, 406, { size: 16, color: INK, weight: 800, align: 'right' });
+  text(ctx, 'shrinks as it plays', 1226, 428, { size: 14, color: MUTED, weight: 700, align: 'right' });
   // fan of real cards along the bottom, wholly inside the frame
   POSTER_FAN.forEach((id, i) => {
     const card = { id, ...CARDS[id] };
-    const angle = (i - 3) * 0.065;
-    const x = 640 + (i - 3) * 148 - 65;
-    const y = 452 + Math.abs(i - 3) * 7;
-    drawCard(ctx, x, y, 130, 184, card, { angle, glow: i === 3 });
+    const angle = (i - 3) * 0.05;
+    const x = 640 + (i - 3) * 150 - 59;
+    const y = 482 + Math.abs(i - 3) * 5;
+    drawCard(ctx, x, y, 118, 166, card, { angle, glow: i === 3 });
   });
   panel(ctx, 225, 674, 830, 36, 'rgba(8,10,28,0.95)', GOLD);
   text(ctx, '▶  ENTER / CLICK — BEGIN    ·    1–8 play card    ·    SPACE end turn    ·    M mute', 640, 693, { size: 15.5, color: '#fff3cf', weight: 900 });
@@ -1216,7 +1212,7 @@ function drawSuitRows(ctx, state) {
     panel(ctx, x, 312, 296, 62, awake ? 'rgba(20,24,58,0.95)' : 'rgba(12,15,38,0.82)', awake ? suit.color : 'rgba(120,124,170,0.4)');
     text(ctx, suit.glyph, x + 36, 343, { size: 42, color: awake ? suit.color : '#565d8f', font: SERIF });
     text(ctx, `${suit.name} ROW`, x + 68, 331, { size: 18, weight: 900, align: 'left', color: awake ? INK : MUTED });
-    text(ctx, awake ? `Lv ${level} · +${Math.max(0, level - 1)} dmg` : 'asleep — play to wake', x + 68, 355, { size: 15, weight: 700, align: 'left', color: awake ? suit.color : MUTED });
+    text(ctx, awake ? `Lv ${level} · +${Math.max(0, level - 1)} dmg` : 'asleep — play to wake', x + 68, 356, { size: 16.5, weight: 800, align: 'left', color: awake ? suit.color : MUTED });
     for (let p = 0; p < 5; p += 1) {
       ctx.beginPath(); ctx.arc(x + 216 + p * 17, 330, 6.5, 0, Math.PI * 2);
       ctx.fillStyle = p < level ? suit.color : 'rgba(255,255,255,0.14)';
@@ -1268,7 +1264,7 @@ function drawPlayedZone(ctx, state) {
 // runs, then a permanent medallion recording the nova that fired this gate.
 function drawNovaBurst(ctx, state) {
   if (!state.novaFired) return;
-  const cx = 856, cy = 140;
+  const cx = 840, cy = 138;
   const burst = Math.min(1, Math.max(0, state.novaTtl) / 1.2);
   ctx.save();
   if (burst > 0) {
@@ -1276,7 +1272,7 @@ function drawNovaBurst(ctx, state) {
     ctx.globalAlpha = 0.25 + burst * 0.75;
     for (let i = 0; i < 16; i += 1) {
       const a = (i / 16) * Math.PI * 2 + 0.2;
-      const len = (i % 2 ? 58 : 80) * (0.55 + burst * 0.45);
+      const len = (i % 2 ? 50 : 68) * (0.55 + burst * 0.45);
       ctx.save(); ctx.rotate(a);
       ctx.beginPath(); ctx.moveTo(18, -7); ctx.lineTo(len, 0); ctx.lineTo(18, 7); ctx.closePath();
       ctx.fillStyle = i % 2 ? 'rgba(199,146,255,0.75)' : 'rgba(255,209,102,0.9)';
@@ -1293,14 +1289,21 @@ function drawNovaBurst(ctx, state) {
   ctx.lineWidth = 1.6; ctx.strokeStyle = 'rgba(199,146,255,0.85)'; ctx.stroke();
   star4(ctx, cx, cy - 17, 15, '#ffd166');
   star4(ctx, cx, cy - 17, 8, '#ffffff');
-  text(ctx, 'SUITFALL', cx, cy + 5, { size: 12, color: '#fff3cf', weight: 900 });
-  text(ctx, `NOVA −${novaDamage}`, cx, cy + 20, { size: 12, color: GOLD, weight: 900 });
+  text(ctx, 'SUITFALL', cx, cy + 4, { size: 11.5, color: '#fff3cf', weight: 900 });
+  text(ctx, `NOVA −${novaDamage}`, cx, cy + 19, { size: 11, color: GOLD, weight: 900 });
   // the four suits that fired it, orbiting the medallion
   SUITS.forEach((suit, i) => {
     const a = (i / 4) * Math.PI * 2 + 0.78;
-    text(ctx, suit.glyph, cx + Math.cos(a) * 63, cy + Math.sin(a) * 63, { size: 20, color: suit.color, font: SERIF });
+    text(ctx, suit.glyph, cx + Math.cos(a) * 56, cy + Math.sin(a) * 56, { size: 20, color: suit.color, font: SERIF });
   });
   ctx.restore();
+}
+
+// A draw/discard pile as a layered stack of card backs, not one flat slab.
+function drawPile(ctx, x, y, w, h, label, dir) {
+  drawCardBack(ctx, x + dir * 11, y - 11, w, h, '', dir * 0.045);
+  drawCardBack(ctx, x + dir * 5.5, y - 5.5, w, h, '', dir * 0.022);
+  drawCardBack(ctx, x, y, w, h, label);
 }
 
 function drawBattle(ctx, run, hover, selected) {
@@ -1336,22 +1339,20 @@ function drawBattle(ctx, run, hover, selected) {
   // left panel: gates, run stats, relics owned
   panel(ctx, 36, 48, 300, 222);
   text(ctx, `GATE ${state.gate + 1} / 3 · TURN ${state.turn}`, 186, 72, { size: 18, color: GOLD, weight: 900 });
-  drawGateMap(ctx, state, 100, 112);
-  text(ctx, `Deck ${state.deck.length} cards · played ${state.stats.cardsPlayed}`, 186, 152, { size: 15.5, weight: 700 });
-  text(ctx, `Best chain ×${state.stats.bestChain} · Novas ${state.stats.novas}`, 186, 176, { size: 15.5, weight: 700, color: MUTED });
+  drawGateMap(ctx, state, 100, 116);
+  text(ctx, `Deck ${state.deck.length} · Played ${state.stats.cardsPlayed} · Novas ${state.stats.novas}`, 186, 160, { size: 16.5, weight: 800 });
   ctx.strokeStyle = 'rgba(232,182,76,0.4)'; ctx.lineWidth = 1.5;
-  ctx.beginPath(); ctx.moveTo(56, 194); ctx.lineTo(316, 194); ctx.stroke();
-  text(ctx, 'RELICS', 186, 208, { size: 14, color: GOLD, weight: 900 });
+  ctx.beginPath(); ctx.moveTo(56, 182); ctx.lineTo(316, 182); ctx.stroke();
   if (state.relics.length === 0) {
-    text(ctx, 'none yet — draft one between gates', 186, 240, { size: 14, color: MUTED, weight: 600 });
+    text(ctx, 'No relics yet — draft one between gates', 186, 224, { size: 15, color: MUTED, weight: 700 });
   } else {
     const shown = state.relics.slice(0, 3);
     shown.forEach((id, i) => {
-      relicMedallion(ctx, 186 + (i - (shown.length - 1) / 2) * 92, 232, RELICS[id], { r: 16, nameSize: 10.5 });
+      relicMedallion(ctx, 186 + (i - (shown.length - 1) / 2) * 96, 216, RELICS[id], { r: 20, nameSize: 12.5 });
     });
   }
   // centre: the Keeper, large, in its arena arch
-  drawKeeper(ctx, 640, 160, 0.94, keeper.def, state.gate);
+  drawKeeper(ctx, 640, 158, 1.0, keeper.def, state.gate);
   panel(ctx, 468, 236, 344, 34, 'rgba(8,10,28,0.92)', keeper.def.hue);
   text(ctx, keeper.def.name, 640, 254, { size: 22, font: SERIF, weight: 900, color: '#fff3cf' });
   bar(ctx, 440, 276, 400, 24, keeper.hp / keeper.maxHp, '#e23b3b', `♥ ${keeper.hp} / ${keeper.maxHp}`);
@@ -1377,11 +1378,11 @@ function drawBattle(ctx, run, hover, selected) {
   const carryWeaken = (intent.kind === 'attack' || intent.kind === 'drain') ? 0 : keeper.weaken;
   const nextAmount = (next.kind === 'attack' || next.kind === 'drain')
     ? Math.max(0, next.amount - carryWeaken) : next.amount;
-  text(ctx, `then: ${next.label}${next.amount ? ` ${nextAmount}` : ''}`, 1094, 100 + intentLines * 25 + 2, { size: 15.5, color: MUTED, weight: 700 });
+  text(ctx, `then: ${next.label}${next.amount ? ` ${nextAmount}` : ''}`, 1094, 100 + intentLines * 25 + 2, { size: 16.5, color: MUTED, weight: 800 });
   ctx.strokeStyle = 'rgba(255,90,78,0.45)'; ctx.lineWidth = 1.5;
   ctx.beginPath(); ctx.moveTo(964, 176); ctx.lineTo(1224, 176); ctx.stroke();
   text(ctx, `KEEPER HAND ×${keeper.hand}`, 1094, 188, { size: 15.5, color: GOLD, weight: 900 });
-  drawOpponentFan(ctx, 1094, 197, keeper.hand, 54, 62);
+  drawOpponentFan(ctx, 1094, 196, keeper.hand, 58, 66);
   // suit rows
   drawSuitRows(ctx, state);
   // player strip: HP / block / energy / chain meter / nova pips
@@ -1399,22 +1400,16 @@ function drawBattle(ctx, run, hover, selected) {
     if (i < state.energy) text(ctx, '◆', 600 + i * pipStep, 404, { size: 13, color: '#ffffff' });
   }
   text(ctx, state.chain >= 2 ? `CHAIN ×${state.chain} (+${state.chain + (state.relics.includes('emberHeart') ? 1 : 0)} dmg)` : `CHAIN ×${state.chain}`, 806, 404, { size: 17, weight: 900, color: state.chain >= 2 ? GOLD : MUTED });
-  for (let p = 0; p < 5; p += 1) {
-    ctx.beginPath(); ctx.arc(908 + p * 20, 403, 7, 0, Math.PI * 2);
-    ctx.fillStyle = p < state.chain ? GOLD : 'rgba(255,255,255,0.14)';
-    ctx.fill();
-  }
   text(ctx, state.novaFired ? 'NOVA ✦' : 'NOVA', 1032, 404, { size: 14, color: state.novaFired ? GOLD : MUTED, weight: 900 });
   SUITS.forEach((suit, i) => {
     const lit = state.suitsAwakened.has(suit.id);
     text(ctx, suit.glyph, 1084 + i * 34, 404, { size: 24, color: lit ? suit.color : '#454b78', font: SERIF });
   });
   // log + message, clear of the end-turn button
-  text(ctx, state.log[state.log.length - 1] ?? '', 560, 442, { size: 15, weight: 600, color: '#cfc9ee' });
-  text(ctx, state.message, 560, 464, { size: 16.5, weight: 700, color: '#dfe6ff' });
+  text(ctx, state.message, 560, 454, { size: 18.5, weight: 800, color: '#dfe6ff' });
   // draw / discard piles + end turn
-  drawCardBack(ctx, 36, 544, 104, 148, `DRAW ${state.drawPile.length}`);
-  drawCardBack(ctx, 1140, 544, 104, 148, `DISCARD ${state.discardPile.length}`);
+  drawPile(ctx, 36, 544, 104, 148, `DRAW ${state.drawPile.length}`, 1);
+  drawPile(ctx, 1140, 544, 104, 148, `DISCARD ${state.discardPile.length}`, -1);
   const et = END_TURN_RECT;
   rr(ctx, et.x, et.y, et.w, et.h, 16);
   ctx.fillStyle = '#8a5a00'; ctx.fill();
@@ -1487,53 +1482,48 @@ function drawDraft(ctx, state, hover) {
     drawCard(ctx, r.x, r.y + (hover === i ? -12 : 0), r.w, r.h, card, { glow: hover === i, keyLabel: String(i + 1) });
   });
   // left column: deck composition by suit + the next Keeper waiting
-  panel(ctx, 28, 204, 132, 434);
-  text(ctx, 'YOUR DECK', 94, 228, { size: 15, color: GOLD, weight: 900 });
-  text(ctx, `${state.deck.length} cards`, 94, 248, { size: 12.5, color: MUTED, weight: 700 });
+  panel(ctx, 20, 204, 148, 434);
+  text(ctx, `YOUR DECK · ${state.deck.length}`, 94, 230, { size: 14.5, color: GOLD, weight: 900 });
   SUITS.forEach((suit, i) => {
     const count = state.deck.filter((id) => CARDS[id]?.suit === suit.id).length;
-    const y = 282 + i * 38;
-    text(ctx, suit.glyph, 50, y, { size: 24, color: suit.color, font: SERIF });
-    text(ctx, suit.name, 66, y - 6, { size: 11.5, weight: 900, align: 'left' });
-    text(ctx, `×${count}`, 144, y - 6, { size: 13, color: suit.color, weight: 900, align: 'right' });
-    bar(ctx, 66, y + 5, 78, 7, Math.min(1, count / 8), suit.color);
+    const y = 272 + i * 44;
+    text(ctx, suit.glyph, 52, y, { size: 34, color: suit.color, font: SERIF });
+    text(ctx, `×${count}`, 88, y, { size: 26, color: INK, weight: 900, align: 'left' });
+    bar(ctx, 44, y + 17, 100, 8, Math.min(1, count / 8), suit.color);
   });
   ctx.strokeStyle = 'rgba(232,182,76,0.4)'; ctx.lineWidth = 1.5;
-  ctx.beginPath(); ctx.moveTo(44, 428); ctx.lineTo(144, 428); ctx.stroke();
+  ctx.beginPath(); ctx.moveTo(38, 436); ctx.lineTo(150, 436); ctx.stroke();
   const nextKeeper = KEEPERS[state.gate + 1];
   if (nextKeeper) {
-    text(ctx, 'NEXT GATE', 94, 448, { size: 14, color: GOLD, weight: 900 });
-    drawKeeper(ctx, 94, 520, 0.4, nextKeeper, state.gate + 1);
+    text(ctx, 'NEXT GATE', 94, 456, { size: 15.5, color: GOLD, weight: 900 });
+    drawKeeper(ctx, 94, 520, 0.38, nextKeeper, state.gate + 1);
     const [first, ...rest] = nextKeeper.name.split(' ');
-    text(ctx, first, 94, 582, { size: 13.5, weight: 900, color: '#fff3cf' });
-    text(ctx, `${rest.join(' ')} · ${nextKeeper.hp} HP`, 94, 601, { size: 12, color: MUTED, weight: 800 });
-    text(ctx, 'intent telegraphed', 94, 620, { size: 10.5, color: MUTED, weight: 600 });
+    text(ctx, first, 94, 592, { size: 16, weight: 900, color: '#fff3cf' });
+    text(ctx, `${rest.join(' ')} · ${nextKeeper.hp} HP`, 94, 614, { size: 14, color: MUTED, weight: 800 });
   }
   // right column: the full relic collection + run progress
-  panel(ctx, 1120, 204, 132, 434);
-  text(ctx, 'RELIC', 1186, 224, { size: 15, color: GOLD, weight: 900 });
-  text(ctx, 'COLLECTION', 1186, 243, { size: 12.5, color: GOLD, weight: 900 });
+  panel(ctx, 1112, 204, 148, 434);
+  text(ctx, 'RELICS', 1186, 230, { size: 16, color: GOLD, weight: 900 });
   Object.entries(RELICS).forEach(([id, relic], i) => {
-    const y = 282 + i * 46;
+    const y = 268 + i * 47;
     const owned = state.relics.includes(id);
     const offer = state.draftRelic === id;
     if (offer) {
-      rr(ctx, 1128, y - 21, 116, 42, 10);
+      rr(ctx, 1120, y - 22, 132, 44, 10);
       ctx.fillStyle = 'rgba(138,90,0,0.35)'; ctx.fill();
       ctx.lineWidth = 2; ctx.strokeStyle = GOLD; ctx.stroke();
     }
-    ctx.globalAlpha = owned || offer ? 1 : 0.38;
-    relicMedallion(ctx, 1150, y, relic, { r: 14, nameSize: 0 });
-    text(ctx, relic.name, 1170, y - 7, { size: 11, weight: 800, align: 'left', color: owned || offer ? INK : MUTED });
-    text(ctx, owned ? 'owned ✓' : offer ? '★ on offer' : 'not yet', 1170, y + 9,
-      { size: 10, weight: 800, align: 'left', color: owned ? '#5ee08a' : offer ? GOLD : MUTED });
+    ctx.globalAlpha = owned || offer ? 1 : 0.42;
+    relicMedallion(ctx, 1144, y, relic, { r: 16, nameSize: 0 });
+    text(ctx, relic.name, 1165, y - 8, { size: 11.5, weight: 800, align: 'left', color: owned || offer ? INK : MUTED });
+    text(ctx, owned ? 'owned ✓' : offer ? '★ on offer' : 'not yet', 1168, y + 10,
+      { size: 12, weight: 800, align: 'left', color: owned ? '#5ee08a' : offer ? GOLD : MUTED });
     ctx.globalAlpha = 1;
   });
   ctx.strokeStyle = 'rgba(232,182,76,0.4)'; ctx.lineWidth = 1.5;
-  ctx.beginPath(); ctx.moveTo(1136, 548); ctx.lineTo(1236, 548); ctx.stroke();
-  text(ctx, 'RUN SO FAR', 1186, 568, { size: 13.5, color: GOLD, weight: 900 });
-  text(ctx, `Gates broken ${state.stats.gatesBroken}/3`, 1186, 590, { size: 12, weight: 700 });
-  text(ctx, `Novas ${state.stats.novas} · Chain ×${state.stats.bestChain}`, 1186, 610, { size: 12, weight: 700, color: MUTED });
+  ctx.beginPath(); ctx.moveTo(1130, 556); ctx.lineTo(1242, 556); ctx.stroke();
+  text(ctx, `Gates ${state.stats.gatesBroken}/3 · Novas ${state.stats.novas}`, 1186, 580, { size: 11.5, weight: 800 });
+  text(ctx, `Best chain ×${state.stats.bestChain}`, 1186, 604, { size: 14.5, weight: 800, color: MUTED });
   const m = MEND_RECT;
   rr(ctx, m.x, m.y, m.w, m.h, 14);
   ctx.fillStyle = hover === 3 ? '#1d5c35' : 'rgba(16,40,28,0.92)'; ctx.fill();
@@ -1560,10 +1550,8 @@ function drawDraft(ctx, state, hover) {
 function endStats(state, best) {
   return [
     ['SCORE', state.score.toLocaleString()],
-    ['BEST', Math.max(best, state.score).toLocaleString()],
     ['GATES BROKEN', `${state.stats.gatesBroken} / 3`],
     ['DAMAGE DEALT', String(state.stats.damageDealt)],
-    ['BEST CHAIN', `×${state.stats.bestChain}`],
     ['SUITFALL NOVAS', String(state.stats.novas)],
   ];
 }
@@ -1574,19 +1562,18 @@ function relicLine(state) {
 }
 function drawEndPanel(ctx, state, best, win) {
   backdrop(ctx, win ? '#14351f' : '#351418');
-  drawKeeper(ctx, 640, 226, 1.05, win ? KEEPERS[2] : KEEPERS[state.gate], win ? 2 : state.gate, { defeated: win });
-  text(ctx, win ? '✦ VICTORY ✦' : 'DEFEAT', 640, 404, { size: 72, font: SERIF, weight: 900, color: win ? '#ffe9a8' : '#ffb3ab' });
+  drawKeeper(ctx, 640, 206, 1.08, win ? KEEPERS[2] : KEEPERS[state.gate], win ? 2 : state.gate, { defeated: win });
+  text(ctx, win ? '✦ VICTORY ✦' : 'DEFEAT', 640, 398, { size: 76, font: SERIF, weight: 900, color: win ? '#ffe9a8' : '#ffb3ab' });
   text(ctx, win
-    ? 'All three Keepers broken. The four suits fall silent — you win Suitfall!'
-    : `The ${KEEPERS[state.gate].name} keeps Gate ${state.gate + 1}. Your rows fade to sleep.`,
-  640, 452, { size: 20.5, weight: 700 });
-  text(ctx, relicLine(state), 640, 482, { size: 16.5, weight: 800, color: GOLD });
+    ? 'All three Keepers broken — you win Suitfall!'
+    : `The ${KEEPERS[state.gate].name} keeps Gate ${state.gate + 1}.`,
+  640, 448, { size: 22, weight: 700 });
+  text(ctx, relicLine(state), 640, 482, { size: 17.5, weight: 800, color: GOLD });
   endStats(state, best).forEach(([label, value], i) => {
-    const x = 250 + (i % 3) * 270;
-    const y = 524 + Math.floor(i / 3) * 62;
-    panel(ctx, x - 118, y - 26, 236, 54);
-    text(ctx, label, x, y - 9, { size: 13.5, color: MUTED, weight: 900 });
-    text(ctx, value, x, y + 13, { size: 24, weight: 900, color: GOLD });
+    const x = 220 + i * 280;
+    panel(ctx, x - 128, 508, 256, 104);
+    text(ctx, label, x, 536, { size: 16, color: MUTED, weight: 900 });
+    text(ctx, value, x, 576, { size: 42, weight: 900, color: GOLD });
   });
   panel(ctx, 440, 650, 400, 42, 'rgba(8,10,28,0.92)', GOLD);
   text(ctx, 'ENTER / CLICK — PLAY AGAIN', 640, 672, { size: 19, weight: 900, color: '#fff3cf' });
@@ -1622,7 +1609,7 @@ function drawEndHalf(ctx, state, best, win, offsetX) {
   // falling suit confetti on victory, cold rain on defeat (deterministic)
   let cs = win ? 13579 : 24680;
   const crand = () => { cs = (cs * 1103515245 + 12345) % 2147483648; return cs / 2147483648; };
-  for (let i = 0; i < 26; i += 1) {
+  for (let i = 0; i < 18; i += 1) {
     const px = 24 + crand() * 592, py = 70 + crand() * 300;
     if (win) {
       const suit = SUITS[i % 4];
@@ -1635,19 +1622,19 @@ function drawEndHalf(ctx, state, best, win, offsetX) {
     }
   }
   ctx.globalAlpha = 1;
-  drawKeeper(ctx, 320, 204, 0.94, win ? KEEPERS[2] : KEEPERS[state.gate], win ? 2 : state.gate, { defeated: win });
-  text(ctx, win ? '✦ VICTORY ✦' : 'DEFEAT', 320, 380, { size: 62, font: SERIF, weight: 900, color: win ? '#ffe9a8' : '#ffb3ab' });
-  wrapText(ctx, win
-    ? 'All three Keepers broken. The four suits fall silent — you win Suitfall!'
-    : `The ${KEEPERS[state.gate].name} keeps Gate ${state.gate + 1}. Your rows fade to sleep.`,
-  320, 428, 560, 26, { size: 18.5, weight: 700 });
-  text(ctx, relicLine(state), 320, 486, { size: 15.5, weight: 800, color: GOLD });
+  drawKeeper(ctx, 320, 176, 0.98, win ? KEEPERS[2] : KEEPERS[state.gate], win ? 2 : state.gate, { defeated: win });
+  text(ctx, win ? '✦ VICTORY ✦' : 'DEFEAT', 320, 366, { size: 68, font: SERIF, weight: 900, color: win ? '#ffe9a8' : '#ffb3ab' });
+  text(ctx, win
+    ? 'All three Keepers broken — you win!'
+    : `The ${KEEPERS[state.gate].name} keeps Gate ${state.gate + 1}.`,
+  320, 414, { size: 20, weight: 700 });
+  text(ctx, relicLine(state), 320, 448, { size: 17, weight: 800, color: GOLD });
   endStats(state, best).forEach(([label, value], i) => {
-    const x = 118 + (i % 3) * 202;
-    const y = 528 + Math.floor(i / 3) * 64;
-    panel(ctx, x - 92, y - 27, 184, 54);
-    text(ctx, label, x, y - 10, { size: 12.5, color: MUTED, weight: 900 });
-    text(ctx, value, x, y + 14, { size: 25, weight: 900, color: GOLD });
+    const x = 168 + (i % 2) * 304;
+    const y = 502 + Math.floor(i / 2) * 76;
+    panel(ctx, x - 144, y - 34, 288, 68);
+    text(ctx, label, x, y - 14, { size: 15, color: MUTED, weight: 900 });
+    text(ctx, value, x, y + 16, { size: 34, weight: 900, color: GOLD });
   });
   panel(ctx, 140, 646, 360, 42, 'rgba(8,10,28,0.92)', GOLD);
   text(ctx, 'ENTER / CLICK — PLAY AGAIN', 320, 668, { size: 18, weight: 900, color: '#fff3cf' });
@@ -1661,8 +1648,6 @@ function drawEndDiptych(ctx, winState, lossState, best) {
   ctx.strokeStyle = 'rgba(232,182,76,0.35)';
   ctx.lineWidth = 3;
   rr(ctx, 14, 14, W - 28, H - 28, 22); ctx.stroke();
-  panel(ctx, 390, 24, 500, 38, 'rgba(8,10,28,0.95)', GOLD);
-  text(ctx, 'WIN SCREEN  ·  LOSS SCREEN', 640, 44, { size: 20, weight: 900, color: '#fff3cf' });
 }
 
 export function createRenderer(canvas) {

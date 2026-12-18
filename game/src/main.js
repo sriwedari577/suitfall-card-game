@@ -6,7 +6,7 @@ import { BEST_KEY } from './config.js';
 import { createAudio } from './audio.js';
 import { createInput, inside } from './input.js';
 import { createRandom } from './random.js';
-import { createRenderer, DRAFT_RECTS, END_TURN_RECT, handRects, MEND_RECT } from './render.js';
+import { createRenderer, DRAFT_RECTS, END_TURN_RECT, handRects, MEND_RECT, RELIC_RECT } from './render.js';
 import { stageShot } from './shots.js';
 import { createRun, SCREEN_BATTLE, SCREEN_DRAFT, SCREEN_LOSS, SCREEN_TITLE, SCREEN_WIN } from './world.js';
 
@@ -28,7 +28,7 @@ if (shot) {
   const scene = stageShot(shot, seed);
   let painted = 0;
   const paint = () => {
-    if (scene.kind === 'diptych') renderer.drawDiptych(scene.win, scene.loss, 4860);
+    if (scene.kind === 'diptych') renderer.drawDiptych(scene.win, scene.loss, 3240); // same BEST as the cover
     else renderer.draw(scene.run, { best: 3240, hover: scene.hover ?? -1 });
     painted += 1;
     if (painted < 2) requestAnimationFrame(paint);
@@ -52,7 +52,7 @@ if (shot) {
     if (s.screen !== before) {
       if (s.screen === SCREEN_WIN) { audio.gateBroken(); announce(`Victory! Score ${s.score}.`); }
       if (s.screen === SCREEN_LOSS) { audio.defeat(); announce(`Defeat at gate ${s.gate + 1}. Score ${s.score}.`); }
-      if (s.screen === SCREEN_DRAFT) { audio.gateBroken(); announce('Gate broken. Draft a card with keys 1 to 3, or mend with 4.'); }
+      if (s.screen === SCREEN_DRAFT) { audio.gateBroken(); announce('Gate broken. Draft a card with keys 1 to 3, mend with 4, or take the relic with 5.'); }
       if ((s.screen === SCREEN_WIN || s.screen === SCREEN_LOSS) && s.score > best) {
         best = s.score;
         try { window.localStorage.setItem(BEST_KEY, String(best)); } catch { /* private mode */ }
@@ -94,6 +94,7 @@ if (shot) {
         const b = s.screen;
         if (i >= 0) run.chooseDraft(i);
         else if (inside(action, MEND_RECT)) run.chooseDraft(3);
+        else if (inside(action, RELIC_RECT)) run.chooseDraft(4);
         afterAction(b);
       }
       return;
@@ -125,7 +126,7 @@ if (shot) {
     if (s.screen === SCREEN_BATTLE) return handRects(s).findIndex((r) => inside(point, r));
     if (s.screen === SCREEN_DRAFT) {
       const i = DRAFT_RECTS.findIndex((r) => inside(point, r));
-      return i >= 0 ? i : inside(point, MEND_RECT) ? 3 : -1;
+      return i >= 0 ? i : inside(point, MEND_RECT) ? 3 : inside(point, RELIC_RECT) ? 4 : -1;
     }
     return -1;
   }

@@ -49,7 +49,10 @@ function battleScene(seed) {
   s.keeper.maxHp = 60;
   s.keeper.shield = 8;
   s.keeper.poison = 2;
-  s.keeper.intentIndex = 2; // Drowning Verse — 13 damage incoming
+  s.keeper.intentIndex = 2; // Drowning Verse 13, weakened by Eclipse (−4) to 9
+  s.keeper.hand = 4; // started at 5, played 1 card from its hand last turn
+  s.keeper.weaken = 4;
+  s.relics = ['emberHeart', 'starLens']; // drafted at gate 1 + carried in
   s.hand = ['flameLash', 'tideCut', 'thornBite', 'starBolt', 'mistVeil', 'emberJab'].map(card);
   s.drawPile = Array.from({ length: 5 }, () => card('emberJab')); // 5 draw + 6 hand + 5 discard = 16-card deck (mended at draft)
   s.discardPile = Array.from({ length: 5 }, () => card('tideCut'));
@@ -57,12 +60,12 @@ function battleScene(seed) {
     'EMBER row wakes! (1/4 suits)',
     'Venom Seed — Poison 3 (ticks each turn).',
     'All four suits awake — Suitfall nova deals 12!',
-    'Star Bolt hits for 9 (chain ×3 +3).',
+    'Star Bolt hits for 10 (chain ×3 +4).',
   ];
-  s.message = 'Chain ×3 is hot: alternate suits to keep +3 damage. Guard — 13 incoming!';
+  s.message = 'Chain ×3 is hot (+4 with Ember Heart). Guard — 9 incoming, weakened!';
   s.banner = '';
   s.bannerTtl = 0;
-  s.floaters = [{ text: '−9', color: '#ffd166', x: 792, y: 176, ttl: 1.2 }];
+  s.floaters = [{ text: '−10', color: '#ffd166', x: 792, y: 176, ttl: 1.2 }];
   return run;
 }
 
@@ -72,10 +75,12 @@ function draftScene(seed) {
   const s = run.state;
   s.screen = SCREEN_DRAFT;
   s.gate = 0;
-  s.playerHp = 24;
+  s.playerHp = 30; // battle shot: 27 after gate-2 hits through Block
   s.score = 1240; // 44 dmg x10 + gate 500 + nova 300
   s.deck = [...s.deck];
   s.draftChoices = ['phoenixRite', 'deepCurrent', 'thornCrown'].map(card);
+  s.draftRelic = 'starLens'; // taking it leads to the battle shot's two relics
+  s.relics = ['emberHeart'];
   s.banner = '';
   s.bannerTtl = 0;
   return run;
@@ -92,6 +97,7 @@ function endScene(seed, win) {
   s.stats = win
     ? { cardsPlayed: 41, damageDealt: 184, bestChain: 5, novas: 3, gatesBroken: 3 }
     : { cardsPlayed: 23, damageDealt: 97, bestChain: 4, novas: 1, gatesBroken: 1 };
+  s.relics = win ? ['emberHeart', 'starLens'] : ['thornAegis'];
   s.banner = '';
   s.bannerTtl = 0;
   return run;

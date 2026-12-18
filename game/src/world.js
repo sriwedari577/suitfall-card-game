@@ -6,7 +6,7 @@
 
 import {
   CARDS, DRAFT_POOL, ENERGY_PER_TURN, HAND_SIZE, KEEPERS, MAX_HAND,
-  PLAYER_MAX_HP, STARTER_DECK, SUITS, SUITFALL_NOVA_DAMAGE,
+  PLAYER_MAX_HP, RELICS, STARTER_DECK, SUITS, SUITFALL_NOVA_DAMAGE,
 } from './config.js';
 
 export const SCREEN_TITLE = 'title';
@@ -35,8 +35,10 @@ export function createRun(random) {
     chain: 0,              // consecutive different-suit plays this turn
     suitsAwakened: new Set(),
     novaFired: false,
-    keeper: null,          // {def, hp, maxHp, shield, poison, weaken, intentIndex}
+    keeper: null,          // {def, hp, maxHp, shield, poison, weaken, intentIndex, hand}
     draftChoices: [],
+    relics: [],            // relic ids owned (drafted between gates)
+    draftRelic: null,      // relic id on offer at the current draft
     log: [],
     banner: '',            // big centre announcement ("SUITFALL!", "GATE BROKEN")
     bannerTtl: 0,
@@ -71,16 +73,18 @@ export function createRun(random) {
     state.gate = gate;
     state.screen = SCREEN_BATTLE;
     state.turn = 1;
-    state.block = 0;
-    state.energy = ENERGY_PER_TURN;
+    state.block = state.relics.includes('thornAegis') ? 8 : 0;
+    state.energy = ENERGY_PER_TURN + (state.relics.includes('tideCharm') ? 1 : 0);
     state.rows = { ember: 0, tide: 0, thorn: 0, star: 0 };
     state.lastSuit = null;
     state.chain = 0;
     state.suitsAwakened = new Set();
     state.novaFired = false;
+    state.floaters = []; // no damage numbers bleeding into the next gate
     const def = KEEPERS[gate];
     state.keeper = {
       def, hp: def.hp, maxHp: def.hp, shield: 0, poison: 0, weaken: 0, intentIndex: 0,
+      hand: 4 + gate, // the Keeper's own face-down hand: plays 1 card per turn
     };
     state.drawPile = random.shuffle(state.deck.map(makeCard));
     state.hand = [];
@@ -94,6 +98,8 @@ export function createRun(random) {
     state.score = 0;
     state.playerHp = state.playerMaxHp;
     state.deck = [...STARTER_DECK];
+    state.relics = [];
+    state.draftRelic = null;
     state.log = [];
     state.stats = { cardsPlayed: 0, damageDealt: 0, bestChain: 0, novas: 0, gatesBroken: 0 };
     startBattle(0);
@@ -117,13 +123,13 @@ export function createRun(random) {
       const absorbed = Math.min(k.shield, remaining);
       k.shield -= absorbed;
       remaining -= absorbed;
-      if (absorbed > 0) floater(`🛡 −${absorbed}`, '#9fd8ff', 640, 150);
+      if (absorbed > 0) floater(`🛡 −${absorbed}`, '#9fd8ff', 805, 148);
     }
     if (remaining > 0) {
       k.hp -= remaining;
       state.stats.damageDealt += remaining;
       state.score += remaining * 10;
-      floater(`−${remaining}`, '#ffd166', 640, 190);
+      floater(`−${remaining}`, '#ffd166', 805, 184);
       state.shake = Math.min(10, 3 + remaining * 0.4);
     }
     if (source) log(source);
@@ -133,8 +139,13 @@ export function createRun(random) {
   function gateBroken() {
     const k = state.keeper;
     k.hp = 0;
+    state.floaters = []; // draft/win screens start clean
     state.stats.gatesBroken += 1;
     state.score += 500 + state.gate * 250;
+    if (state.relics.includes('gildedRow')) {
+      state.playerHp = Math.min(state.playerMaxHp, state.playerHp + 3);
+      log('Gilded Row mends you +3 HP.');
+    }
     log(`${k.def.name} breaks! +${500 + state.gate * 250} score.`);
     if (state.gate >= KEEPERS.length - 1) {
       state.screen = SCREEN_WIN;
@@ -145,15 +156,21 @@ export function createRun(random) {
       // Draft: three distinct cards, or mend instead (handled in chooseDraft).
       const pool = random.shuffle([...DRAFT_POOL]);
       state.draftChoices = pool.slice(0, 3).map(makeCard);
+      const relicPool = random.shuffle(Object.keys(RELICS).filter((id) => !state.relics.includes(id)));
+      state.draftRelic = relicPool[0] ?? null;
       state.screen = SCREEN_DRAFT;
       announce(`GATE ${state.gate + 1} BROKEN`);
-      state.message = 'Choose a card to add to your deck (1–3 or click), or press 4 to mend +10 HP.';
+      state.message = 'Draft a card (1–3), mend +10 HP (4), or take the relic (5).';
     }
   }
 
   function chooseDraft(index) {
     if (state.screen !== SCREEN_DRAFT) return false;
-    if (index === 3) {
+    if (index === 4) {
+      if (!state.draftRelic) return false;
+      state.relics.push(state.draftRelic);
+      log(`Relic taken: ${RELICS[state.draftRelic].name} — ${RELICS[state.draftRelic].text}.`);
+    } else if (index === 3) {
       state.playerHp = Math.min(state.playerMaxHp, state.playerHp + 10);
       log('You mend +10 HP instead of drafting.');
     } else {
@@ -163,6 +180,7 @@ export function createRun(random) {
       log(`${card.name} joins your deck (${state.deck.length} cards).`);
     }
     state.draftChoices = [];
+    state.draftRelic = null;
     startBattle(state.gate + 1);
     announce(`GATE ${state.gate + 1} — ${KEEPERS[state.gate].name}`);
     return true;
@@ -190,7 +208,7 @@ export function createRun(random) {
     else if (state.lastSuit === card.suit) state.chain = 0;
     state.lastSuit = card.suit;
     state.stats.bestChain = Math.max(state.stats.bestChain, state.chain);
-    const chainBonus = state.chain >= 2 ? state.chain : 0; // chain 2+ adds damage
+    const chainBonus = state.chain >= 2 ? state.chain + (state.relics.includes('emberHeart') ? 1 : 0) : 0; // chain 2+ adds damage
 
     if (card.damage) {
       let amount = card.damage + (state.rows[card.suit] - 1) + chainBonus;
@@ -204,10 +222,10 @@ export function createRun(random) {
       // No early return on a killing blow: the rest of the card (heal, draw,
       // poison) still resolves exactly as its text promises.
     }
-    if (card.block) { state.block += card.block; floater(`+${card.block} Block`, '#9fd8ff', 300, 430); }
+    if (card.block) { state.block += card.block; floater(`+${card.block} Block`, '#9fd8ff', 185, 462); }
     if (card.heal) {
       state.playerHp = Math.min(state.playerMaxHp, state.playerHp + card.heal);
-      floater(`+${card.heal} HP`, '#5ee08a', 300, 400);
+      floater(`+${card.heal} HP`, '#5ee08a', 185, 462);
     }
     if (card.poison) { state.keeper.poison += card.poison; log(`Poison ${card.poison} seeps in (total ${state.keeper.poison}).`); }
     if (card.weaken) { state.keeper.weaken += card.weaken; log(`Intent weakened by ${card.weaken}.`); }
@@ -222,10 +240,13 @@ export function createRun(random) {
       state.stats.novas += 1;
       state.score += 300;
       announce('✦ SUITFALL! ✦');
-      log(`All four suits awake — Suitfall nova deals ${SUITFALL_NOVA_DAMAGE}!`);
-      damageKeeper(SUITFALL_NOVA_DAMAGE, { pierce: true });
+      const novaDamage = SUITFALL_NOVA_DAMAGE + (state.relics.includes('starLens') ? 6 : 0);
+      log(`All four suits awake — Suitfall nova deals ${novaDamage}!`);
+      damageKeeper(novaDamage, { pierce: true });
     }
-    state.message = 'Play another card, or End Turn (Space).';
+    // Only in battle: on draft/win the gateBroken message must survive.
+    if (state.screen === SCREEN_BATTLE) state.message = 'Play another card, or End Turn (Space).';
+    else state.floaters = []; // heal/block floaters from the killing card too
     return true;
   }
 
@@ -234,7 +255,7 @@ export function createRun(random) {
     state.block -= absorbed;
     const through = amount - absorbed;
     if (through > 0) state.playerHp -= through;
-    floater(through > 0 ? `−${through} HP` : 'Blocked!', through > 0 ? '#ff5a4e' : '#9fd8ff', 300, 430);
+    floater(through > 0 ? `−${through} HP` : 'Blocked!', through > 0 ? '#ff5a4e' : '#9fd8ff', 185, 462);
     log(`${label} hits for ${amount}${absorbed ? ` (${absorbed} blocked)` : ''}.`);
     if (state.playerHp <= 0) {
       state.playerHp = 0;
@@ -250,19 +271,29 @@ export function createRun(random) {
     if (state.screen !== SCREEN_BATTLE) return false;
     const k = state.keeper;
     if (k.poison > 0) {
-      log(`Poison ticks for ${k.poison}.`);
-      damageKeeper(k.poison, { pierce: true });
+      const tick = k.poison + (state.relics.includes('venomVial') ? 1 : 0);
+      log(`Poison ticks for ${tick}.`);
+      damageKeeper(tick, { pierce: true });
       k.poison = Math.max(0, k.poison - 1);
       if (state.screen !== SCREEN_BATTLE) return true;
     }
     const intent = currentIntent();
+    // The Keeper plays one card from its face-down hand; shield/charge plays
+    // draw back up, attacks run the hand down until it reshuffles.
+    k.hand = Math.max(0, k.hand - 1);
+    if (intent.kind === 'shield') k.hand = Math.min(7, k.hand + 1);
+    if (intent.kind === 'charge') k.hand = Math.min(7, k.hand + 2);
+    const reshuffled = k.hand === 0;
+    if (reshuffled) k.hand = 4;
+    log(`${k.def.name} plays ${intent.label} from its hand (${k.hand} left).`);
+    if (reshuffled) log('The Keeper reshuffles its discard — hand back to 4.');
     if (intent.kind === 'attack') {
       hurtPlayer(Math.max(0, intent.amount - k.weaken), intent.label);
       k.weaken = 0; // weaken is spent by the hit it softened
     } else if (intent.kind === 'shield') {
       k.shield += intent.amount;
       log(`${k.def.name} raises ${intent.label}: +${intent.amount} Shield.`);
-      floater(`+${intent.amount} Shield`, '#9fd8ff', 640, 150);
+      floater(`+${intent.amount} Shield`, '#9fd8ff', 805, 148);
       // weaken survives a non-attack intent and softens the next hit instead
     } else if (intent.kind === 'drain') {
       const drained = hurtPlayer(Math.max(0, intent.amount - k.weaken), intent.label);
